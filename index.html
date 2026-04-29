@@ -1,0 +1,1754 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GURU PRO — Aplikasi Manajemen Guru</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f1c3a;
+    --navy2: #162040;
+    --gold: #c9a84c;
+    --gold2: #e8c96a;
+    --cream: #f8f4ed;
+    --white: #ffffff;
+    --soft: #e8e3db;
+    --text: #2a2a2a;
+    --muted: #7a7a8a;
+    --success: #2ecc71;
+    --danger: #e74c3c;
+    --info: #3498db;
+    --sidebar-w: 260px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SIDEBAR ── */
+  #sidebar {
+    width: var(--sidebar-w);
+    background: var(--navy);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    z-index: 100;
+    transition: transform .3s ease;
+  }
+
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+  }
+  .sidebar-logo h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 1px;
+  }
+  .sidebar-logo p { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 3px; }
+
+  .sidebar-user {
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), var(--gold2));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; color: var(--navy);
+    flex-shrink: 0;
+  }
+  .sidebar-user-info small { font-size: 10px; color: var(--gold); text-transform: uppercase; letter-spacing: .5px; }
+  .sidebar-user-info span { display: block; font-size: 13px; font-weight: 500; }
+
+  .nav-section { padding: 14px 16px 6px; }
+  .nav-label { font-size: 10px; color: rgba(255,255,255,.3); text-transform: uppercase; letter-spacing: 1px; padding: 0 8px 8px; }
+
+  .nav-item {
+    display: flex; align-items: center; gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 13.5px;
+    color: rgba(255,255,255,.65);
+    transition: all .2s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: rgba(255,255,255,.07); color: #fff; }
+  .nav-item.active { background: var(--gold); color: var(--navy); font-weight: 600; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .nav-badge { margin-left: auto; background: var(--danger); color: #fff; border-radius: 20px; font-size: 10px; padding: 2px 7px; }
+
+  .sidebar-footer { margin-top: auto; padding: 16px; border-top: 1px solid rgba(255,255,255,.08); }
+  .version-info { font-size: 10px; color: rgba(255,255,255,.25); text-align: center; }
+
+  /* ── MAIN ── */
+  #main {
+    margin-left: var(--sidebar-w);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* ── TOPBAR ── */
+  .topbar {
+    background: #fff;
+    padding: 0 32px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--soft);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .page-title { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; }
+  .topbar-actions { display: flex; gap: 12px; align-items: center; }
+  .btn {
+    padding: 9px 18px; border-radius: 8px;
+    font-size: 13px; font-weight: 500; font-family: 'DM Sans', sans-serif;
+    border: none; cursor: pointer; transition: all .2s;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--navy); color: #fff; }
+  .btn-primary:hover { background: #0d1832; }
+  .btn-gold { background: var(--gold); color: var(--navy); font-weight: 700; }
+  .btn-gold:hover { background: var(--gold2); }
+  .btn-outline { background: transparent; border: 1.5px solid var(--soft); color: var(--text); }
+  .btn-outline:hover { border-color: var(--navy); }
+  .btn-sm { padding: 6px 14px; font-size: 12px; }
+  .btn-danger { background: var(--danger); color: #fff; }
+
+  /* ── CONTENT ── */
+  .content { padding: 28px 32px; flex: 1; }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── CARDS ── */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 24px;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    border: 1px solid var(--soft);
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px; font-weight: 700;
+    margin-bottom: 18px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--gold); }
+
+  /* ── GRID ── */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; }
+
+  /* ── STAT CARDS ── */
+  .stat-card {
+    background: #fff;
+    border-radius: 14px;
+    padding: 20px 22px;
+    border: 1px solid var(--soft);
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: var(--gold);
+  }
+  .stat-card .stat-icon { font-size: 28px; margin-bottom: 10px; }
+  .stat-card .stat-val { font-size: 28px; font-weight: 700; font-family: 'Playfair Display', serif; }
+  .stat-card .stat-label { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .stat-card .stat-sub { font-size: 11px; color: var(--success); font-weight: 600; margin-top: 6px; }
+
+  /* ── TABLE ── */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  th { background: var(--navy); color: #fff; padding: 11px 14px; text-align: left; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; }
+  th:first-child { border-radius: 8px 0 0 0; }
+  th:last-child { border-radius: 0 8px 0 0; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--soft); }
+  tr:hover td { background: rgba(201,168,76,.07); }
+  tr:last-child td { border-bottom: none; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block; padding: 3px 10px;
+    border-radius: 20px; font-size: 11px; font-weight: 600;
+  }
+  .badge-green { background: #d4f5e2; color: #1a8a47; }
+  .badge-blue { background: #d0e8ff; color: #1a5db5; }
+  .badge-orange { background: #fff0d0; color: #b07800; }
+  .badge-red { background: #ffe0de; color: #b01a1a; }
+  .badge-navy { background: #d0d8f0; color: #0f1c3a; }
+
+  /* ── FORM ── */
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .form-row.col3 { grid-template-columns: 1fr 1fr 1fr; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+  input, select, textarea {
+    padding: 10px 14px; border-radius: 8px;
+    border: 1.5px solid var(--soft); font-family: 'DM Sans', sans-serif;
+    font-size: 13.5px; background: var(--cream); color: var(--text);
+    transition: border-color .2s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); background: #fff; }
+  textarea { resize: vertical; min-height: 90px; }
+  .form-divider { border: none; border-top: 1.5px solid var(--soft); margin: 20px 0; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 4px; background: var(--soft); padding: 4px; border-radius: 10px; margin-bottom: 24px; }
+  .tab {
+    flex: 1; padding: 9px 16px; border-radius: 8px; text-align: center;
+    font-size: 13px; font-weight: 500; cursor: pointer; color: var(--muted); transition: all .2s;
+  }
+  .tab.active { background: var(--navy); color: #fff; }
+
+  /* ── SCHEDULE GRID ── */
+  .schedule-grid { display: grid; grid-template-columns: 80px repeat(5,1fr); gap: 4px; }
+  .sched-head { background: var(--navy); color: #fff; text-align: center; padding: 10px 6px; border-radius: 8px; font-size: 12px; font-weight: 600; }
+  .sched-time { background: var(--soft); text-align: center; padding: 8px 4px; border-radius: 6px; font-size: 11px; color: var(--muted); font-weight: 600; }
+  .sched-cell {
+    min-height: 56px; border-radius: 8px; padding: 8px 10px;
+    font-size: 12px; cursor: pointer; transition: all .2s;
+    background: var(--cream); border: 1.5px dashed var(--soft);
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .sched-cell.filled { border: none; background: linear-gradient(135deg, var(--navy), #243265); color: #fff; }
+  .sched-cell.filled .c-name { font-weight: 700; font-size: 13px; }
+  .sched-cell.filled .c-room { font-size: 10px; opacity: .65; margin-top: 2px; }
+  .sched-cell.gold { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: var(--navy); }
+  .sched-cell:hover { transform: scale(1.02); }
+
+  /* ── GROUP CARDS ── */
+  .group-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); gap: 14px; }
+  .group-card {
+    background: linear-gradient(135deg, var(--navy), #243265);
+    border-radius: 12px; padding: 16px; color: #fff;
+  }
+  .group-card h4 { font-size: 14px; color: var(--gold); font-weight: 700; margin-bottom: 10px; }
+  .group-member { font-size: 12px; padding: 4px 0; border-bottom: 1px solid rgba(255,255,255,.1); display: flex; align-items: center; gap: 6px; }
+  .group-member:last-child { border: none; }
+  .member-no { font-size: 10px; color: rgba(255,255,255,.4); width: 18px; }
+
+  /* ── AI PANEL ── */
+  .ai-box {
+    background: linear-gradient(135deg, var(--navy), #1a2d5a);
+    border-radius: 14px; padding: 24px; color: #fff;
+    position: relative; overflow: hidden;
+  }
+  .ai-box::after {
+    content: '✦';
+    position: absolute; right: 20px; top: 16px;
+    font-size: 40px; color: rgba(201,168,76,.15);
+  }
+  .ai-box h3 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--gold); margin-bottom: 6px; }
+  .ai-box p { font-size: 13px; color: rgba(255,255,255,.65); margin-bottom: 18px; }
+  .ai-output {
+    background: rgba(255,255,255,.07);
+    border-radius: 10px; padding: 16px;
+    font-size: 13px; line-height: 1.7;
+    min-height: 80px; color: rgba(255,255,255,.9);
+    white-space: pre-wrap;
+  }
+  .ai-loading { color: var(--gold); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── NILAI ── */
+  .nilai-grid { display: grid; grid-template-columns: 200px 1fr; gap: 20px; }
+  .nilai-input-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--soft); }
+  .nilai-input-row:last-child { border: none; }
+  .nilai-name { flex: 1; font-size: 13.5px; font-weight: 500; }
+  .nilai-input { width: 65px; padding: 7px 10px; text-align: center; }
+  .nilai-avg { width: 65px; background: var(--navy); color: var(--gold); font-weight: 700; border: none; }
+  .nilai-grade { width: 40px; text-align: center; font-weight: 700; font-size: 13px; }
+
+  /* ── KISI-KISI ── */
+  .kisi-row { display: grid; grid-template-columns: 40px 1fr 1fr 80px 80px 80px; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--soft); }
+  .kisi-head { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+  /* ── MODAL ── */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,.5); z-index: 200;
+    align-items: center; justify-content: center;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: #fff; border-radius: 16px;
+    padding: 28px; width: 90%; max-width: 560px;
+    max-height: 90vh; overflow-y: auto;
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    animation: slideUp .25s ease;
+  }
+  @keyframes slideUp { from{transform:translateY(20px);opacity:0} to{transform:translateY(0);opacity:1} }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 20px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px;
+    background: var(--navy); color: #fff;
+    padding: 14px 20px; border-radius: 10px;
+    font-size: 13.5px; box-shadow: 0 4px 20px rgba(0,0,0,.2);
+    z-index: 999; transform: translateY(100px); opacity: 0;
+    transition: all .3s;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast .toast-icon { color: var(--gold); margin-right: 8px; }
+
+  /* ── PROGRESS ── */
+  .progress-bar { background: var(--soft); border-radius: 10px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); border-radius: 10px; transition: width .5s; }
+
+  /* ── CALENDAR ── */
+  .mini-cal { display: grid; grid-template-columns: repeat(7,1fr); gap: 4px; }
+  .cal-day { text-align: center; padding: 6px 4px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+  .cal-day:hover { background: var(--soft); }
+  .cal-day.today { background: var(--navy); color: #fff; font-weight: 700; }
+  .cal-day.has-event { background: rgba(201,168,76,.25); color: var(--navy); font-weight: 600; }
+  .cal-day.empty { color: transparent; pointer-events: none; }
+  .cal-head-day { text-align: center; font-size: 10px; font-weight: 700; color: var(--muted); padding-bottom: 6px; }
+
+  .section-gap { margin-bottom: 24px; }
+
+  /* ── RESPONSIVE ── */
+  @media(max-width:768px){
+    #sidebar { transform: translateX(-100%); }
+    #sidebar.open { transform: translateX(0); }
+    #main { margin-left: 0; }
+    .grid-4,.grid-3,.grid-2 { grid-template-columns: 1fr; }
+    .content { padding: 16px; }
+  }
+
+  .hamburger { display: none; cursor: pointer; font-size: 22px; }
+  @media(max-width:768px){ .hamburger { display: block; } }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--soft); border-radius: 4px; }
+
+  .divider { border: none; border-top: 1px solid var(--soft); margin: 16px 0; }
+  .text-muted { color: var(--muted); font-size: 12px; }
+  .text-gold { color: var(--gold); font-weight: 600; }
+  .mt-4 { margin-top: 16px; }
+  .mt-6 { margin-top: 24px; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .flex-gap { display: flex; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+  <div class="sidebar-logo">
+    <h1>✦ GURU PRO</h1>
+    <p>Sistem Manajemen Guru Digital</p>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar" id="avatarInitial">AS</div>
+    <div class="sidebar-user-info">
+      <small>Guru Mapel</small>
+      <span id="namaGuru">Ahmad Sholeh, S.Pd</span>
+    </div>
+  </div>
+
+  <div class="nav-section">
+    <div class="nav-label">Utama</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="icon">🏠</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('jadwal')"><span class="icon">📅</span> Jadwal Mengajar</div>
+    <div class="nav-item" onclick="showPage('siswa')"><span class="icon">👨‍🎓</span> Data Siswa</div>
+    <div class="nav-item" onclick="showPage('program')"><span class="icon">📋</span> Program Pembelajaran</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Penilaian</div>
+    <div class="nav-item" onclick="showPage('nilai')"><span class="icon">📊</span> Nilai & Rapor</div>
+    <div class="nav-item" onclick="showPage('absensi')"><span class="icon">✅</span> Absensi</div>
+    <div class="nav-item" onclick="showPage('ulangan')"><span class="icon">📝</span> Ulangan Harian</div>
+    <div class="nav-item" onclick="showPage('kisi')"><span class="icon">📐</span> Kisi-Kisi Soal</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Tools AI</div>
+    <div class="nav-item" onclick="showPage('materi')"><span class="icon">🕌</span> Generator Materi SKI</div>
+    <div class="nav-item" onclick="showPage('kelompok')"><span class="icon">👥</span> Buat Kelompok</div>
+    <div class="nav-item" onclick="showPage('soal')"><span class="icon">🤖</span> Generator Soal AI</div>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">Laporan</div>
+    <div class="nav-item" onclick="showPage('laporan')"><span class="icon">📄</span> Export Laporan</div>
+    <div class="nav-item" onclick="showPage('pengaturan')"><span class="icon">⚙️</span> Pengaturan</div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="version-info">GURU PRO v1.0 — 2025</div>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main id="main">
+  <div class="topbar">
+    <div class="flex-gap">
+      <span class="hamburger" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</span>
+      <span class="page-title" id="pageTitle">Dashboard</span>
+    </div>
+    <div class="topbar-actions">
+      <span style="font-size:12px;color:var(--muted)" id="todayDate"></span>
+      <button class="btn btn-gold btn-sm" onclick="showModal('modalSiswa')">+ Tambah Siswa</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ═══════════════════════════════════ DASHBOARD ═══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="grid-4 section-gap">
+        <div class="stat-card">
+          <div class="stat-icon">👨‍🎓</div>
+          <div class="stat-val" id="totalSiswa">36</div>
+          <div class="stat-label">Total Siswa</div>
+          <div class="stat-sub">↑ X-A & X-B</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-val">7</div>
+          <div class="stat-label">Materi SKI</div>
+          <div class="stat-sub">↑ 3 selesai</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-val" id="jmlUlangan">4</div>
+          <div class="stat-label">Ulangan Selesai</div>
+          <div class="stat-sub">↑ Semester ini</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-val" id="rataRata">82.4</div>
+          <div class="stat-label">Rata-rata Nilai</div>
+          <div class="stat-sub">↑ +2.1 dari KKM</div>
+        </div>
+      </div>
+
+      <div class="grid-2 section-gap">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Jadwal Mengajar Hari Ini</div>
+          <div id="jadwalHariIni">
+            <div style="display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)">
+              <div style="background:var(--navy);color:var(--gold);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;text-align:center;min-width:60px">07:30<br><span style="font-size:10px;color:rgba(255,255,255,.5)">09:00</span></div>
+              <div><div style="font-weight:600">SKI — Kelas X-A</div><div style="font-size:12px;color:var(--muted)">Ruang 12 · Peradaban Islam di Makkah</div></div>
+              <span class="badge badge-green" style="margin-left:auto">Aktif</span>
+            </div>
+            <div style="display:flex;gap:14px;align-items:center;padding:12px 0">
+              <div style="background:var(--soft);border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;text-align:center;min-width:60px;color:var(--muted)">10:00<br><span style="font-size:10px">11:30</span></div>
+              <div><div style="font-weight:600">SKI — Kelas X-B</div><div style="font-size:12px;color:var(--muted)">Ruang 14 · Peradaban Islam di Madinah</div></div>
+              <span class="badge badge-blue" style="margin-left:auto">Menunggu</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Progress Materi SKI</div>
+          <div id="progressMateri">
+            <!-- generated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> 5 Siswa Nilai Tertinggi</div>
+          <table>
+            <thead><tr><th>#</th><th>Nama Siswa</th><th>Kelas</th><th>Rata-rata</th></tr></thead>
+            <tbody id="topSiswa"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Kalender Akademik</div>
+          <div id="miniCal"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ JADWAL ═══ -->
+    <div class="page" id="page-jadwal">
+      <div class="card section-gap">
+        <div class="flex-between" style="margin-bottom:20px">
+          <div class="card-title" style="margin:0"><span class="dot"></span> Jadwal Mengajar Mingguan</div>
+          <button class="btn btn-primary btn-sm" onclick="showModal('modalJadwal')">+ Tambah Jadwal</button>
+        </div>
+        <div class="schedule-grid" id="scheduleGrid">
+          <div></div>
+          <div class="sched-head">Senin</div>
+          <div class="sched-head">Selasa</div>
+          <div class="sched-head">Rabu</div>
+          <div class="sched-head">Kamis</div>
+          <div class="sched-head">Jumat</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Rekap Jam Mengajar</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+            <div style="text-align:center;padding:16px;background:var(--cream);border-radius:10px">
+              <div style="font-size:28px;font-weight:700;color:var(--navy)">18</div>
+              <div style="font-size:12px;color:var(--muted)">JP / Minggu</div>
+            </div>
+            <div style="text-align:center;padding:16px;background:var(--cream);border-radius:10px">
+              <div style="font-size:28px;font-weight:700;color:var(--gold)">4</div>
+              <div style="font-size:12px;color:var(--muted)">Rombel Diajar</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Program Tahunan & Semester</div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <button class="btn btn-outline" onclick="showModal('modalProta')">📋 Buat Program Tahunan (PROTA)</button>
+            <button class="btn btn-outline" onclick="showModal('modalPromes')">📋 Buat Program Semester (PROMES)</button>
+            <button class="btn btn-outline" onclick="showModal('modalRPP')">📋 Buat RPP / Modul Ajar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ SISWA ═══ -->
+    <div class="page" id="page-siswa">
+      <div class="card section-gap">
+        <div class="flex-between" style="margin-bottom:16px">
+          <div class="card-title" style="margin:0"><span class="dot"></span> Data Siswa</div>
+          <div class="flex-gap">
+            <select id="filterKelas" onchange="renderSiswa()" style="width:120px">
+              <option value="">Semua Kelas</option>
+              <option value="X-A">X-A</option>
+              <option value="X-B">X-B</option>
+            </select>
+            <input type="text" id="searchSiswa" placeholder="🔍 Cari nama..." oninput="renderSiswa()" style="width:200px">
+            <button class="btn btn-primary btn-sm" onclick="showModal('modalSiswa')">+ Tambah</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>NIS</th><th>Nama Lengkap</th><th>Kelas</th><th>L/P</th><th>Nilai UH1</th><th>Nilai UH2</th><th>Tugas</th><th>Rata-rata</th><th>Grade</th><th>Aksi</th></tr></thead>
+            <tbody id="tableSiswa"></tbody>
+          </table>
+        </div>
+        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center">
+          <span class="text-muted" id="siswaCount">36 siswa terdaftar</span>
+          <button class="btn btn-gold btn-sm" onclick="exportExcel()">⬇ Export Excel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ PROGRAM ═══ -->
+    <div class="page" id="page-program">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'tab-harian')">Harian</div>
+        <div class="tab" onclick="switchTab(this,'tab-mingguan')">Mingguan</div>
+        <div class="tab" onclick="switchTab(this,'tab-bulanan')">Bulanan</div>
+        <div class="tab" onclick="switchTab(this,'tab-semester')">Semester</div>
+        <div class="tab" onclick="switchTab(this,'tab-tahunan')">Tahunan</div>
+      </div>
+
+      <div id="tab-harian">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Program Harian</div>
+          <div class="form-row">
+            <div class="form-group"><label>Tanggal</label><input type="date" id="tglHarian"></div>
+            <div class="form-group"><label>Kelas</label>
+              <select><option>X-A</option><option>X-B</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Materi</label>
+              <select><option>Peradaban Islam di Makkah</option><option>Peradaban Islam di Madinah</option><option>Fathu Makkah</option><option>Khulafaur Rasyidin</option><option>Daulah Umayyah Damaskus</option><option>Daulah Umayyah Andalusia</option><option>Daulah Abbasiyah</option></select>
+            </div>
+            <div class="form-group"><label>Jam Ke</label><input type="text" placeholder="1-2 (07:30-09:00)"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px"><label>Tujuan Pembelajaran</label>
+            <textarea placeholder="Siswa mampu menjelaskan..."></textarea>
+          </div>
+          <div class="form-group" style="margin-bottom:16px"><label>Kegiatan Pembelajaran</label>
+            <textarea placeholder="Pendahuluan, inti, penutup..."></textarea>
+          </div>
+          <div class="flex-gap">
+            <button class="btn btn-primary" onclick="saveProgram('harian')">💾 Simpan</button>
+            <button class="btn btn-outline">🖨️ Cetak</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-mingguan" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Program Mingguan</div>
+          <table>
+            <thead><tr><th>Hari</th><th>Jam</th><th>Kelas</th><th>Materi</th><th>Metode</th><th>Status</th></tr></thead>
+            <tbody id="tabelMingguan">
+              <tr><td>Senin</td><td>07:30-09:00</td><td>X-A</td><td>Peradaban Islam di Makkah</td><td>Ceramah + Diskusi</td><td><span class="badge badge-green">Selesai</span></td></tr>
+              <tr><td>Senin</td><td>10:00-11:30</td><td>X-B</td><td>Peradaban Islam di Madinah</td><td>Problem Based Learning</td><td><span class="badge badge-blue">Rencana</span></td></tr>
+              <tr><td>Rabu</td><td>08:00-09:30</td><td>X-A</td><td>Fathu Makkah</td><td>Discovery Learning</td><td><span class="badge badge-orange">Proses</span></td></tr>
+              <tr><td>Kamis</td><td>07:30-09:00</td><td>X-B</td><td>Khulafaur Rasyidin</td><td>Diskusi Kelompok</td><td><span class="badge badge-blue">Rencana</span></td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:14px"><button class="btn btn-primary btn-sm">+ Tambah Baris</button></div>
+        </div>
+      </div>
+
+      <div id="tab-bulanan" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Program Bulanan — Januari 2025</div>
+          <table>
+            <thead><tr><th>Minggu</th><th>KD</th><th>Materi Pokok</th><th>JP</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>I (1-7 Jan)</td><td>3.1</td><td>Peradaban Islam di Makkah</td><td>4 JP</td><td>Teori + Latihan</td></tr>
+              <tr><td>II (8-14 Jan)</td><td>3.2</td><td>Peradaban Islam di Madinah</td><td>4 JP</td><td>Diskusi + Presentasi</td></tr>
+              <tr><td>III (15-21 Jan)</td><td>3.3</td><td>Fathu Makkah</td><td>4 JP</td><td>Ulangan Harian 1</td></tr>
+              <tr><td>IV (22-31 Jan)</td><td>3.4</td><td>Khulafaur Rasyidin</td><td>4 JP</td><td>Proyek Kelompok</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-semester" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Program Semester (PROMES) — Genap 2024/2025</div>
+          <table>
+            <thead><tr><th>No</th><th>KD</th><th>Materi</th><th>Jan</th><th>Feb</th><th>Mar</th><th>Apr</th><th>Mei</th><th>Jun</th><th>JP</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>3.1</td><td>Peradaban Islam di Makkah</td><td style="text-align:center;background:#d0e8ff">✓✓</td><td></td><td></td><td></td><td></td><td></td><td>4</td></tr>
+            <tr><td>2</td><td>3.2</td><td>Peradaban Islam di Madinah</td><td></td><td style="text-align:center;background:#d0e8ff">✓✓</td><td></td><td></td><td></td><td></td><td>4</td></tr>
+            <tr><td>3</td><td>3.3</td><td>Fathu Makkah</td><td></td><td></td><td style="text-align:center;background:#d0e8ff">✓✓</td><td></td><td></td><td></td><td>4</td></tr>
+            <tr><td>4</td><td>3.4</td><td>Khulafaur Rasyidin</td><td></td><td></td><td></td><td style="text-align:center;background:#d0e8ff">✓✓</td><td></td><td></td><td>4</td></tr>
+            <tr><td>5</td><td>3.5</td><td>Daulah Umayyah Damaskus</td><td></td><td></td><td></td><td></td><td style="text-align:center;background:#d0e8ff">✓✓</td><td></td><td>4</td></tr>
+            <tr><td>6</td><td>3.6</td><td>Daulah Umayyah Andalusia</td><td></td><td></td><td></td><td></td><td></td><td style="text-align:center;background:#d0e8ff">✓✓</td><td>4</td></tr>
+            <tr><td>7</td><td>3.7</td><td>Daulah Abbasiyah</td><td></td><td></td><td></td><td></td><td></td><td style="text-align:center;background:#d0e8ff">✓✓</td><td>4</td></tr>
+            <tr><td colspan="9" style="font-weight:700;background:var(--soft)">Total JP</td><td style="font-weight:700;background:var(--soft)">28</td></tr>
+          </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-tahunan" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Program Tahunan (PROTA) — 2024/2025</div>
+          <table>
+            <thead><tr><th>Semester</th><th>No</th><th>KD/CP</th><th>Materi Pokok</th><th>Alokasi Waktu</th></tr></thead>
+          <tbody>
+            <tr><td rowspan="7" style="font-weight:700;vertical-align:top;padding-top:14px">Genap</td><td>1</td><td>3.1/4.1</td><td>Peradaban Islam di Makkah</td><td>4 JP</td></tr>
+            <tr><td>2</td><td>3.2/4.2</td><td>Peradaban Islam di Madinah</td><td>4 JP</td></tr>
+            <tr><td>3</td><td>3.3/4.3</td><td>Fathu Makkah</td><td>4 JP</td></tr>
+            <tr><td>4</td><td>3.4/4.4</td><td>Khulafaur Rasyidin</td><td>4 JP</td></tr>
+            <tr><td>5</td><td>3.5/4.5</td><td>Daulah Umayyah Damaskus</td><td>4 JP</td></tr>
+            <tr><td>6</td><td>3.6/4.6</td><td>Daulah Umayyah Andalusia</td><td>4 JP</td></tr>
+            <tr><td>7</td><td>3.7/4.7</td><td>Daulah Abbasiyah</td><td>4 JP</td></tr>
+          </tbody>
+          </table>
+          <div style="margin-top:16px"><button class="btn btn-gold">⬇ Export ke Word/PDF</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ NILAI ═══ -->
+    <div class="page" id="page-nilai">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab(this,'val-uh')">Ulangan Harian</div>
+        <div class="tab" onclick="switchTab(this,'val-tugas')">Tugas</div>
+        <div class="tab" onclick="switchTab(this,'val-presentasi')">Presentasi</div>
+        <div class="tab" onclick="switchTab(this,'val-rapor')">Rekap Rapor</div>
+      </div>
+
+      <div id="val-uh">
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:18px">
+            <div class="card-title" style="margin:0"><span class="dot"></span> Input Nilai Ulangan Harian</div>
+            <div class="flex-gap">
+              <select id="selectUH" style="width:130px"><option>UH 1</option><option>UH 2</option><option>UH 3</option><option>UH 4</option></select>
+              <select id="selectKelasNilai" style="width:100px"><option>X-A</option><option>X-B</option></select>
+              <button class="btn btn-gold btn-sm" onclick="hitungRata()">⟳ Hitung Rata-rata</button>
+            </div>
+          </div>
+          <div id="nilaiInputArea">
+            <!-- Rendered by JS -->
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="saveNilai()">💾 Simpan Nilai</button>
+            <button class="btn btn-outline" onclick="exportExcel()">⬇ Export Excel</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="val-tugas" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Nilai Tugas Siswa</div>
+          <table>
+            <thead><tr><th>#</th><th>Nama Siswa</th><th>Tugas 1</th><th>Tugas 2</th><th>Tugas 3</th><th>Rata-rata</th><th>Status</th></tr></thead>
+            <tbody id="tabelTugas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="val-presentasi" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Nilai Presentasi</div>
+          <table>
+            <thead><tr><th>#</th><th>Nama Siswa / Kelompok</th><th>Konten</th><th>Penampilan</th><th>Q&A</th><th>Total</th><th>Grade</th></tr></thead>
+            <tbody id="tabelPresentasi"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="val-rapor" style="display:none">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Rekap Nilai Rapor</div>
+          <table>
+            <thead><tr><th>#</th><th>Nama Siswa</th><th>UH1</th><th>UH2</th><th>UH3</th><th>UH4</th><th>Tugas</th><th>Presentasi</th><th>UTS</th><th>UAS</th><th>NA</th><th>Grade</th></tr></thead>
+            <tbody id="tabelRapor"></tbody>
+          </table>
+          <div style="margin-top:14px"><button class="btn btn-gold">⬇ Export Leger</button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ ABSENSI ═══ -->
+    <div class="page" id="page-absensi">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:18px">
+          <div class="card-title" style="margin:0"><span class="dot"></span> Absensi Siswa</div>
+          <div class="flex-gap">
+            <input type="date" id="tglAbsen">
+            <select style="width:100px"><option>X-A</option><option>X-B</option></select>
+            <button class="btn btn-gold btn-sm" onclick="saveAbsensi()">💾 Simpan</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>Nama Siswa</th><th>Hadir ✓</th><th>Izin I</th><th>Sakit S</th><th>Alpha A</th><th>Ket. Total</th></tr></thead>
+          <tbody id="tabelAbsensi"></tbody>
+        </table>
+        <div style="margin-top:16px">
+          <div class="grid-4">
+            <div style="text-align:center;padding:14px;background:var(--cream);border-radius:10px"><div style="font-size:24px;font-weight:700;color:var(--success)" id="jmlHadir">34</div><div style="font-size:11px;color:var(--muted)">Hadir</div></div>
+            <div style="text-align:center;padding:14px;background:var(--cream);border-radius:10px"><div style="font-size:24px;font-weight:700;color:var(--info)">1</div><div style="font-size:11px;color:var(--muted)">Izin</div></div>
+            <div style="text-align:center;padding:14px;background:var(--cream);border-radius:10px"><div style="font-size:24px;font-weight:700;color:var(--gold)">1</div><div style="font-size:11px;color:var(--muted)">Sakit</div></div>
+            <div style="text-align:center;padding:14px;background:var(--cream);border-radius:10px"><div style="font-size:24px;font-weight:700;color:var(--danger)">0</div><div style="font-size:11px;color:var(--muted)">Alpha</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ ULANGAN ═══ -->
+    <div class="page" id="page-ulangan">
+      <div class="grid-2 section-gap">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Buat Ulangan Harian</div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Judul Ulangan</label>
+            <input type="text" id="judulUlangan" placeholder="Ulangan Harian 1 — Peradaban Islam di Makkah">
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Kelas</label>
+              <select id="kelasUlangan"><option>X-A</option><option>X-B</option></select>
+            </div>
+            <div class="form-group"><label>Tanggal</label><input type="date" id="tglUlangan"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Jml Soal PG</label><input type="number" id="jmlPG" value="20" min="0"></div>
+            <div class="form-group"><label>Jml Soal Essay</label><input type="number" id="jmlEssay" value="5" min="0"></div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label>Waktu (menit)</label><input type="number" id="waktuUlangan" value="60">
+          </div>
+          <button class="btn btn-gold" onclick="buatUlangan()">📝 Buat Ulangan</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Daftar Ulangan</div>
+          <div id="daftarUlangan">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)">
+              <div><div style="font-weight:600;font-size:14px">UH 1 — Peradaban Islam di Makkah</div><div style="font-size:12px;color:var(--muted)">X-A · 15 Jan 2025 · 25 soal</div></div>
+              <span class="badge badge-green">Selesai</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--soft)">
+              <div><div style="font-weight:600;font-size:14px">UH 1 — Peradaban Islam di Makkah</div><div style="font-size:12px;color:var(--muted)">X-B · 16 Jan 2025 · 25 soal</div></div>
+              <span class="badge badge-green">Selesai</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0">
+              <div><div style="font-weight:600;font-size:14px">UH 2 — Peradaban Islam di Madinah</div><div style="font-size:12px;color:var(--muted)">X-A & X-B · 12 Feb 2025</div></div>
+              <span class="badge badge-blue">Rencana</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ KISI-KISI ═══ -->
+    <div class="page" id="page-kisi">
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:18px">
+          <div class="card-title" style="margin:0"><span class="dot"></span> Kisi-Kisi Soal Ulangan</div>
+          <div class="flex-gap">
+            <select id="kisiMateri"><option>Peradaban Islam di Makkah</option><option>Peradaban Islam di Madinah</option><option>Fathu Makkah</option><option>Khulafaur Rasyidin</option></select>
+            <button class="btn btn-primary btn-sm" onclick="addKisiRow()">+ Tambah</button>
+          </div>
+        </div>
+
+        <div style="padding:10px 0;border-bottom:2px solid var(--navy)">
+          <div class="kisi-row kisi-head">
+            <div>#</div><div>Kompetensi Dasar</div><div>Indikator Soal</div>
+            <div>Bentuk</div><div>Level</div><div>No Soal</div>
+          </div>
+        </div>
+        <div id="kisiBody">
+          <div class="kisi-row">
+            <div style="font-weight:700;color:var(--gold)">1</div>
+            <div><input value="3.1 Memahami Peradaban Islam di Makkah" style="width:100%;font-size:12px;padding:4px 8px"></div>
+            <div><input value="Siswa dapat menyebutkan ciri-ciri peradaban" style="width:100%;font-size:12px;padding:4px 8px"></div>
+            <div><select style="font-size:12px;padding:4px"><option>PG</option><option>Essay</option><option>Isian</option></select></div>
+            <div><select style="font-size:12px;padding:4px"><option>C1</option><option>C2</option><option>C3</option><option>C4</option></select></div>
+            <div><input type="number" value="1" style="width:100%;font-size:12px;padding:4px 8px;text-align:center"></div>
+          </div>
+          <div class="kisi-row">
+            <div style="font-weight:700;color:var(--gold)">2</div>
+            <div><input value="3.1 Memahami Peradaban Islam di Makkah" style="width:100%;font-size:12px;padding:4px 8px"></div>
+            <div><input value="Siswa dapat menjelaskan peran Nabi Muhammad SAW" style="width:100%;font-size:12px;padding:4px 8px"></div>
+            <div><select style="font-size:12px;padding:4px"><option>PG</option><option>Essay</option></select></div>
+            <div><select style="font-size:12px;padding:4px"><option>C2</option><option>C1</option><option>C3</option></select></div>
+            <div><input type="number" value="2" style="width:100%;font-size:12px;padding:4px 8px;text-align:center"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveKisi()">💾 Simpan Kisi-Kisi</button>
+          <button class="btn btn-outline">🖨️ Cetak</button>
+          <button class="btn btn-gold" onclick="exportExcel()">⬇ Export Excel</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ MATERI AI ═══ -->
+    <div class="page" id="page-materi">
+      <div class="ai-box section-gap">
+        <h3>🕌 Generator Materi SKI — Kelas X</h3>
+        <p>Pilih materi dan biarkan AI membuatkan ringkasan, poin penting, dan bahan ajar lengkap</p>
+        <div class="grid-2" style="gap:12px;margin-bottom:16px">
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,.5)">Pilih Materi</label>
+            <select id="pilihMateri">
+              <option value="makkah">Peradaban Islam di Makkah</option>
+              <option value="madinah">Peradaban Islam di Madinah</option>
+              <option value="fathu">Fathu Makkah</option>
+              <option value="khulafa">Khulafaur Rasyidin</option>
+              <option value="umayyah-dam">Daulah Umayyah di Damaskus</option>
+              <option value="umayyah-and">Daulah Umayyah di Andalusia</option>
+              <option value="abbasiyah">Daulah Abbasiyah</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,.5)">Jenis Output</label>
+            <select id="jenisMateri">
+              <option value="ringkasan">Ringkasan Materi</option>
+              <option value="rpp">Poin Penting Materi</option>
+              <option value="latihan">Soal Latihan (5 soal)</option>
+              <option value="handout">Handout Siswa</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="generateMateri()" id="btnGenMateri">✦ Generate dengan AI</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Hasil Generate</div>
+        <div id="hasilMateri" style="min-height:200px;font-size:14px;line-height:1.8;color:var(--text)">
+          <span style="color:var(--muted)"><em>Pilih materi di atas dan klik "Generate dengan AI" untuk membuat konten...</em></span>
+        </div>
+        <div style="margin-top:16px;display:flex;gap:10px" id="btnMateriAction" style="display:none">
+          <button class="btn btn-outline btn-sm" onclick="copyMateri()">📋 Salin</button>
+          <button class="btn btn-primary btn-sm">💾 Simpan ke Materi</button>
+        </div>
+      </div>
+
+      <div class="card mt-6">
+        <div class="card-title"><span class="dot"></span> Semua Materi SKI Kelas X</div>
+        <div id="progressMateriList"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ KELOMPOK ═══ -->
+    <div class="page" id="page-kelompok">
+      <div class="card section-gap">
+        <div class="card-title"><span class="dot"></span> Buat Kelompok Otomatis</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Jumlah Anggota / Kelompok</label>
+            <select id="anggotaKelompok">
+              <option value="4">4 orang (9 kelompok)</option>
+              <option value="5">5 orang (7 kelompok)</option>
+              <option value="6">6 orang (6 kelompok)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kelas</label>
+            <select id="kelasKelompok"><option>X-A</option><option>X-B</option></select>
+          </div>
+          <div class="form-group">
+            <label>Metode Pengelompokan</label>
+            <select id="metodeKelompok">
+              <option value="acak">Acak</option>
+              <option value="nilai">Berdasar Nilai (heterogen)</option>
+              <option value="absen">Berdasar No. Absen</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom:16px">
+          <label>Nama Tugas Kelompok</label>
+          <input type="text" id="tugasKelompok" placeholder="Presentasi Peradaban Islam di Makkah">
+        </div>
+        <button class="btn btn-gold" onclick="buatKelompok()">👥 Buat Kelompok Sekarang</button>
+      </div>
+
+      <div class="card" id="hasilKelompok" style="display:none">
+        <div class="flex-between" style="margin-bottom:16px">
+          <div class="card-title" style="margin:0"><span class="dot"></span> Hasil Pembagian Kelompok</div>
+          <div class="flex-gap">
+            <button class="btn btn-outline btn-sm" onclick="buatKelompok()">🔀 Acak Ulang</button>
+            <button class="btn btn-primary btn-sm">🖨️ Cetak</button>
+          </div>
+        </div>
+        <div class="group-wrap" id="groupWrap"></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ SOAL AI ═══ -->
+    <div class="page" id="page-soal">
+      <div class="ai-box section-gap">
+        <h3>🤖 Generator Soal Otomatis AI</h3>
+        <p>Buat soal pilihan ganda & essay dari materi SKI secara otomatis</p>
+        <div class="form-row" style="gap:12px">
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,.5)">Materi</label>
+            <select id="soalMateri">
+              <option>Peradaban Islam di Makkah</option>
+              <option>Peradaban Islam di Madinah</option>
+              <option>Fathu Makkah</option>
+              <option>Khulafaur Rasyidin</option>
+              <option>Daulah Umayyah Damaskus</option>
+              <option>Daulah Umayyah Andalusia</option>
+              <option>Daulah Abbasiyah</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,.5)">Jenis Soal</label>
+            <select id="jenisSoal">
+              <option value="pg">Pilihan Ganda</option>
+              <option value="essay">Essay</option>
+              <option value="campuran">Campuran</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="color:rgba(255,255,255,.5)">Jumlah Soal</label>
+            <select id="jmlSoalAI">
+              <option value="5">5 soal</option>
+              <option value="10">10 soal</option>
+              <option value="20">20 soal</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-gold" onclick="generateSoal()" id="btnGenSoal">🤖 Generate Soal AI</button>
+      </div>
+      <div class="card">
+        <div class="card-title"><span class="dot"></span> Hasil Soal</div>
+        <div id="hasilSoal" style="min-height:200px;font-size:14px;line-height:1.9">
+          <span style="color:var(--muted)"><em>Soal akan muncul di sini...</em></span>
+        </div>
+        <div style="margin-top:14px;display:flex;gap:10px">
+          <button class="btn btn-outline btn-sm" onclick="copySoal()">📋 Salin</button>
+          <button class="btn btn-primary btn-sm">💾 Simpan ke Bank Soal</button>
+          <button class="btn btn-gold btn-sm">🖨️ Cetak Soal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ LAPORAN ═══ -->
+    <div class="page" id="page-laporan">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Export Data</div>
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <button class="btn btn-outline" onclick="exportExcel()">📊 Export Data Siswa (.xlsx)</button>
+            <button class="btn btn-outline" onclick="exportExcel()">📊 Export Nilai Lengkap (.xlsx)</button>
+            <button class="btn btn-outline" onclick="exportExcel()">📊 Export Leger Nilai (.xlsx)</button>
+            <button class="btn btn-outline" onclick="exportExcel()">📋 Export PROTA/PROMES (.pdf)</button>
+            <button class="btn btn-outline" onclick="exportExcel()">📋 Export Kisi-Kisi (.pdf)</button>
+            <button class="btn btn-gold" onclick="exportAll()">⬇ Export Semua Data</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Statistik Kelas</div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="flex-between"><span>Nilai rata-rata kelas</span><span class="text-gold">82.4</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:82%"></div></div>
+            <div class="flex-between"><span>Siswa di atas KKM (75)</span><span class="text-gold">32 / 36</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:89%"></div></div>
+            <div class="flex-between"><span>Tingkat kehadiran</span><span class="text-gold">94.5%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:94%"></div></div>
+            <div class="flex-between"><span>Tugas terkumpul</span><span class="text-gold">91.2%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:91%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════ PENGATURAN ═══ -->
+    <div class="page" id="page-pengaturan">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Profil Guru</div>
+          <div class="form-group" style="margin-bottom:14px"><label>Nama Lengkap</label><input id="settNama" value="Ahmad Sholeh, S.Pd"></div>
+          <div class="form-group" style="margin-bottom:14px"><label>NIP</label><input value="198501012010011001"></div>
+          <div class="form-group" style="margin-bottom:14px"><label>Mata Pelajaran</label><input value="Sejarah Kebudayaan Islam (SKI)"></div>
+          <div class="form-group" style="margin-bottom:14px"><label>Sekolah</label><input value="MAN 1 Kota"></div>
+          <div class="form-group" style="margin-bottom:16px"><label>Kelas yang Diajar</label><input value="X-A, X-B, XI-A, XI-B"></div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Simpan Profil</button>
+        </div>
+        <div class="card">
+          <div class="card-title"><span class="dot"></span> Pengaturan Penilaian</div>
+          <div class="form-group" style="margin-bottom:14px"><label>KKM</label><input type="number" value="75"></div>
+          <div class="form-group" style="margin-bottom:14px"><label>Bobot UH (%)</label><input type="number" value="30"></div>
+          <div class="form-group" style="margin-bottom:14px"><label>Bobot Tugas (%)</label><input type="number" value="20"></div>
+          <div class="form-group" style="margin-bottom:14px"><label>Bobot Presentasi (%)</label><input type="number" value="10"></div>
+          <div class="form-group" style="margin-bottom:14px"><label>Bobot UTS (%)</label><input type="number" value="20"></div>
+          <div class="form-group" style="margin-bottom:16px"><label>Bobot UAS (%)</label><input type="number" value="20"></div>
+          <button class="btn btn-primary" onclick="saveSettings()">💾 Simpan</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- ══════════════ MODALS ══════════════ -->
+<div class="modal-bg" id="modalSiswa">
+  <div class="modal">
+    <div class="modal-title">➕ Tambah / Edit Siswa</div>
+    <div class="form-row">
+      <div class="form-group"><label>NIS</label><input id="mNIS" placeholder="2024001"></div>
+      <div class="form-group"><label>No. Absen</label><input id="mAbsen" type="number" placeholder="1"></div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px"><label>Nama Lengkap</label><input id="mNama" placeholder="Ahmad Abdullah"></div>
+    <div class="form-row">
+      <div class="form-group"><label>Kelas</label><select id="mKelas"><option>X-A</option><option>X-B</option></select></div>
+      <div class="form-group"><label>Jenis Kelamin</label><select id="mJK"><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px"><label>No. HP Wali</label><input id="mHP" placeholder="08xx-xxxx-xxxx"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalSiswa')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanSiswa()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalJadwal">
+  <div class="modal">
+    <div class="modal-title">📅 Tambah Jadwal Mengajar</div>
+    <div class="form-row">
+      <div class="form-group"><label>Hari</label>
+        <select id="jHari"><option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option></select>
+      </div>
+      <div class="form-group"><label>Jam Ke</label>
+        <select id="jJam"><option>1-2 (07:30-09:00)</option><option>3-4 (09:15-10:45)</option><option>5-6 (11:00-12:30)</option><option>7-8 (13:00-14:30)</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Mata Pelajaran</label><input id="jMapel" value="SKI"></div>
+      <div class="form-group"><label>Kelas</label><select id="jKelas"><option>X-A</option><option>X-B</option><option>XI-A</option><option>XI-B</option></select></div>
+    </div>
+    <div class="form-group" style="margin-bottom:14px"><label>Ruang</label><input id="jRuang" placeholder="Ruang 12"></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('modalJadwal')">Batal</button>
+      <button class="btn btn-primary" onclick="simpanJadwal()">💾 Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon">✦</span><span id="toastMsg">Berhasil disimpan</span></div>
+
+<script>
+// ══════════════════════════════════════════
+//   DATA STORE
+// ══════════════════════════════════════════
+const MATERI_SKI = [
+  {id:'makkah', nama:'Peradaban Islam di Makkah', kd:'3.1', done:true},
+  {id:'madinah', nama:'Peradaban Islam di Madinah', kd:'3.2', done:true},
+  {id:'fathu', nama:'Fathu Makkah', kd:'3.3', done:false},
+  {id:'khulafa', nama:'Khulafaur Rasyidin', kd:'3.4', done:false},
+  {id:'umayyah-dam', nama:'Daulah Umayyah di Damaskus', kd:'3.5', done:false},
+  {id:'umayyah-and', nama:'Daulah Umayyah di Andalusia', kd:'3.6', done:false},
+  {id:'abbasiyah', nama:'Daulah Abbasiyah', kd:'3.7', done:false},
+];
+
+let siswaData = [];
+const NAMES_L = ['Ahmad','Muhammad','Abdullah','Rizky','Farhan','Alif','Hasan','Husain','Umar','Ali','Bilal','Salman','Hamza','Zaid','Malik','Nabil','Faris','Yusuf','Ibrahim','Ismail'];
+const NAMES_P = ['Fatimah','Aisyah','Khadijah','Maryam','Zahra','Putri','Siti','Nur','Hasna','Layla','Amira','Salma','Hana','Rania','Zainab','Nadia','Sofia','Rahma','Dina','Lina'];
+const SURNAMES = ['Al-Farisi','Ar-Rasyid','Bin Ahmad','Hidayah','Santoso','Rahman','Prabowo','Setiawan','Saputra','Kurniawan','Wijaya','Pratama','Nugroho','Susanto','Arif'];
+
+function initSiswa() {
+  if (siswaData.length) return;
+  let xa = [], xb = [];
+  for (let i = 0; i < 36; i++) {
+    const kelas = i < 18 ? 'X-A' : 'X-B';
+    const isL = Math.random() > 0.45;
+    const nama = isL
+      ? NAMES_L[i % NAMES_L.length] + ' ' + SURNAMES[i % SURNAMES.length]
+      : NAMES_P[i % NAMES_P.length] + ' ' + SURNAMES[i % SURNAMES.length];
+    const no = kelas === 'X-A' ? (i + 1) : (i - 17);
+    const uh1 = Math.floor(Math.random() * 30) + 65;
+    const uh2 = Math.floor(Math.random() * 30) + 65;
+    const tugas = Math.floor(Math.random() * 20) + 78;
+    const presentasi = Math.floor(Math.random() * 20) + 75;
+    const avg = Math.round((uh1 + uh2 + tugas + presentasi) / 4);
+    siswaData.push({ no, nis: `2024${String(i+1).padStart(3,'0')}`, nama, kelas, jk: isL?'L':'P', uh1, uh2, uh3:0, uh4:0, tugas, presentasi, hp:'0812-xxxx-'+String(1000+i), avg });
+  }
+}
+
+// ══════════════════════════════════════════
+//   NAVIGATION
+// ══════════════════════════════════════════
+const PAGE_TITLES = {
+  dashboard:'Dashboard',jadwal:'Jadwal Mengajar',siswa:'Data Siswa',
+  program:'Program Pembelajaran',nilai:'Nilai & Rapor',absensi:'Absensi',
+  ulangan:'Ulangan Harian',kisi:'Kisi-Kisi Soal',materi:'Generator Materi SKI',
+  kelompok:'Buat Kelompok',soal:'Generator Soal AI',laporan:'Laporan & Export',
+  pengaturan:'Pengaturan'
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'")) n.classList.add('active');
+  });
+  document.getElementById('pageTitle').textContent = PAGE_TITLES[id] || id;
+  // Render page-specific content
+  if (id === 'siswa') renderSiswa();
+  if (id === 'nilai') renderNilaiInput();
+  if (id === 'absensi') renderAbsensi();
+  if (id === 'materi') renderMateriList();
+  if (id === 'laporan' || id === 'dashboard') renderDashboard();
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+function switchTab(el, tabId) {
+  const parent = el.closest('.tabs').nextElementSibling;
+  const allTabs = el.closest('.tabs').querySelectorAll('.tab');
+  allTabs.forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  // hide/show siblings
+  let sib = el.closest('.tabs').nextElementSibling;
+  while (sib) {
+    sib.style.display = sib.id === tabId ? '' : 'none';
+    sib = sib.nextElementSibling;
+  }
+}
+
+// ══════════════════════════════════════════
+//   RENDER FUNCTIONS
+// ══════════════════════════════════════════
+function renderDashboard() {
+  initSiswa();
+  // Top siswa
+  const sorted = [...siswaData].sort((a,b) => b.avg - a.avg).slice(0,5);
+  document.getElementById('topSiswa').innerHTML = sorted.map((s,i) =>
+    `<tr><td><span style="font-weight:700;color:var(--gold)">${i+1}</span></td>
+     <td>${s.nama}</td><td><span class="badge badge-navy">${s.kelas}</span></td>
+     <td><strong>${s.avg}</strong></td></tr>`).join('');
+
+  // Materi progress
+  const done = MATERI_SKI.filter(m => m.done).length;
+  document.getElementById('progressMateri').innerHTML = MATERI_SKI.map(m =>
+    `<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <span style="font-size:12px;flex:1;color:${m.done?'var(--text)':'var(--muted)'}">${m.nama}</span>
+      <div class="progress-bar" style="width:80px"><div class="progress-fill" style="width:${m.done?'100':'0'}%"></div></div>
+      <span class="badge ${m.done?'badge-green':'badge-orange'}" style="font-size:10px">${m.done?'✓':'–'}</span>
+    </div>`).join('');
+
+  renderMiniCal();
+}
+
+function renderMiniCal() {
+  const days = ['M','S','R','K','J','S','A'];
+  const now = new Date(); const today = now.getDate();
+  const first = new Date(now.getFullYear(), now.getMonth(), 1).getDay();
+  const total = new Date(now.getFullYear(), now.getMonth()+1, 0).getDate();
+  const events = [5, 12, 15, 20, 25];
+  let html = days.map(d => `<div class="cal-head-day">${d}</div>`).join('');
+  for (let i=0;i<first;i++) html += `<div class="cal-day empty">0</div>`;
+  for (let d=1;d<=total;d++) {
+    let cls = d===today?'today':events.includes(d)?'has-event':'';
+    html += `<div class="cal-day ${cls}">${d}</div>`;
+  }
+  document.getElementById('miniCal').innerHTML = `<div class="mini-cal">${html}</div>`;
+}
+
+function renderSiswa() {
+  initSiswa();
+  const filter = document.getElementById('filterKelas').value;
+  const search = document.getElementById('searchSiswa').value.toLowerCase();
+  const data = siswaData.filter(s =>
+    (!filter || s.kelas === filter) &&
+    (!search || s.nama.toLowerCase().includes(search))
+  );
+  document.getElementById('tableSiswa').innerHTML = data.map((s,i) => {
+    const g = s.avg >= 90?'A':s.avg>=80?'B':s.avg>=75?'C':'D';
+    const gc = g==='A'?'badge-green':g==='B'?'badge-blue':g==='C'?'badge-orange':'badge-red';
+    return `<tr>
+      <td>${i+1}</td><td>${s.nis}</td><td><strong>${s.nama}</strong></td>
+      <td><span class="badge badge-navy">${s.kelas}</span></td>
+      <td>${s.jk}</td><td>${s.uh1}</td><td>${s.uh2}</td><td>${s.tugas}</td>
+      <td><strong>${s.avg}</strong></td>
+      <td><span class="badge ${gc}">${g}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="editSiswa(${i})">✏️</button></td>
+    </tr>`;
+  }).join('');
+  document.getElementById('siswaCount').textContent = `${data.length} siswa ditampilkan`;
+}
+
+function renderNilaiInput() {
+  initSiswa();
+  const kelas = document.getElementById('selectKelasNilai').value;
+  const data = siswaData.filter(s => s.kelas === kelas);
+  document.getElementById('nilaiInputArea').innerHTML = data.map((s,i) =>
+    `<div class="nilai-input-row">
+      <span style="width:24px;font-size:12px;color:var(--muted)">${s.no}</span>
+      <span class="nilai-name">${s.nama}</span>
+      <input class="nilai-input" type="number" id="n_${i}" value="${s.uh1}" min="0" max="100" oninput="updateAvg(${i})">
+      <input class="nilai-input nilai-avg" type="number" id="avg_${i}" value="${s.uh1}" readonly>
+      <span class="nilai-grade" id="g_${i}" style="color:${gradeColor(s.uh1)}">${grade(s.uh1)}</span>
+    </div>`).join('');
+}
+
+function renderAbsensi() {
+  initSiswa();
+  const data = siswaData.filter(s => s.kelas === 'X-A');
+  document.getElementById('tabelAbsensi').innerHTML = data.map((s,i) => {
+    const h = Math.random() > 0.1;
+    return `<tr>
+      <td>${s.no}</td><td>${s.nama}</td>
+      <td><input type="radio" name="abs_${i}" value="H" ${h?'checked':''}> Hadir</td>
+      <td><input type="radio" name="abs_${i}" value="I" ${!h&&Math.random()>.5?'checked':''}> Izin</td>
+      <td><input type="radio" name="abs_${i}" value="S" ${!h&&Math.random()>.8?'checked':''}> Sakit</td>
+      <td><input type="radio" name="abs_${i}" value="A"> Alpha</td>
+      <td><span class="badge badge-green">H:18 I:1 S:0 A:0</span></td>
+    </tr>`;
+  }).join('');
+
+  // Nilai tabel
+  const full = siswaData;
+  document.getElementById('tabelTugas') && (document.getElementById('tabelTugas').innerHTML = full.map((s,i) =>
+    `<tr><td>${i+1}</td><td>${s.nama}</td><td>${s.tugas}</td><td>${Math.floor(Math.random()*20)+75}</td><td>${Math.floor(Math.random()*20)+78}</td><td><strong>${s.tugas}</strong></td><td><span class="badge badge-green">Lengkap</span></td></tr>`).join(''));
+
+  document.getElementById('tabelPresentasi') && (document.getElementById('tabelPresentasi').innerHTML = full.slice(0,9).map((s,i) => {
+    const k=Math.floor(Math.random()*20)+75, p=Math.floor(Math.random()*20)+75, q=Math.floor(Math.random()*20)+75, t=Math.round((k+p+q)/3);
+    const g=grade(t); const gc=t>=90?'badge-green':t>=80?'badge-blue':t>=75?'badge-orange':'badge-red';
+    return `<tr><td>${i+1}</td><td>Kelompok ${i+1}</td><td>${k}</td><td>${p}</td><td>${q}</td><td><strong>${t}</strong></td><td><span class="badge ${gc}">${g}</span></td></tr>`;
+  }).join(''));
+
+  document.getElementById('tabelRapor') && (document.getElementById('tabelRapor').innerHTML = full.map((s,i) => {
+    const uts=Math.floor(Math.random()*25)+72, uas=Math.floor(Math.random()*25)+72;
+    const na=Math.round((s.uh1*0.1)+(s.uh2*0.1)+(s.tugas*0.2)+(s.presentasi*0.1)+(uts*0.25)+(uas*0.25));
+    const g=grade(na); const gc=na>=90?'badge-green':na>=80?'badge-blue':na>=75?'badge-orange':'badge-red';
+    return `<tr><td>${i+1}</td><td>${s.nama}</td><td>${s.uh1}</td><td>${s.uh2}</td><td>–</td><td>–</td>
+    <td>${s.tugas}</td><td>${s.presentasi}</td><td>${uts}</td><td>${uas}</td>
+    <td><strong>${na}</strong></td><td><span class="badge ${gc}">${g}</span></td></tr>`;
+  }).join(''));
+}
+
+function renderMateriList() {
+  document.getElementById('progressMateriList').innerHTML = MATERI_SKI.map(m =>
+    `<div style="display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--soft)">
+      <div style="width:36px;height:36px;border-radius:50%;background:${m.done?'var(--gold)':'var(--soft)'};display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">${m.done?'✓':'📖'}</div>
+      <div style="flex:1"><div style="font-weight:600;font-size:14px">${m.nama}</div><div style="font-size:12px;color:var(--muted)">KD ${m.kd} · SKI Kelas X</div></div>
+      <button class="btn ${m.done?'btn-outline':'btn-primary'} btn-sm" onclick="loadMateri('${m.id}')">${m.done?'📄 Lihat':'✦ Generate'}</button>
+    </div>`).join('');
+}
+
+// ══════════════════════════════════════════
+//   UTILITY
+// ══════════════════════════════════════════
+function grade(n) { return n>=90?'A':n>=80?'B':n>=75?'C':n>=60?'D':'E'; }
+function gradeColor(n) { return n>=90?'var(--success)':n>=80?'var(--info)':n>=75?'var(--gold)':'var(--danger)'; }
+function updateAvg(i) {
+  const v = parseInt(document.getElementById('n_'+i).value)||0;
+  document.getElementById('avg_'+i).value = v;
+  document.getElementById('g_'+i).textContent = grade(v);
+  document.getElementById('g_'+i).style.color = gradeColor(v);
+}
+function hitungRata() { toast('Rata-rata berhasil dihitung!'); }
+
+function showModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-bg').forEach(m => m.addEventListener('click', e => { if(e.target===m) m.classList.remove('open'); }));
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toastMsg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function simpanSiswa() {
+  const nama = document.getElementById('mNama').value.trim();
+  if (!nama) { toast('Nama tidak boleh kosong!'); return; }
+  initSiswa();
+  siswaData.push({
+    no: siswaData.length+1, nis: document.getElementById('mNIS').value||'2024000',
+    nama, kelas: document.getElementById('mKelas').value,
+    jk: document.getElementById('mJK').value,
+    hp: document.getElementById('mHP').value,
+    uh1:0,uh2:0,uh3:0,uh4:0,tugas:0,presentasi:0,avg:0
+  });
+  document.getElementById('totalSiswa').textContent = siswaData.length;
+  closeModal('modalSiswa');
+  renderSiswa();
+  toast('Siswa berhasil ditambahkan!');
+}
+
+function simpanJadwal() {
+  closeModal('modalJadwal');
+  toast('Jadwal berhasil disimpan!');
+}
+function saveProgram() { toast('Program berhasil disimpan!'); }
+function saveNilai() { toast('Nilai berhasil disimpan!'); }
+function saveAbsensi() { toast('Absensi berhasil disimpan!'); }
+function saveKisi() { toast('Kisi-kisi berhasil disimpan!'); }
+function saveSettings() {
+  const nama = document.getElementById('settNama').value;
+  document.getElementById('namaGuru').textContent = nama;
+  document.getElementById('avatarInitial').textContent = nama.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  toast('Pengaturan berhasil disimpan!');
+}
+function buatUlangan() { toast('Ulangan berhasil dibuat!'); }
+function editSiswa(i) { showModal('modalSiswa'); toast('Mode edit aktif'); }
+function addKisiRow() { toast('Baris kisi-kisi ditambahkan'); }
+function copyMateri() { toast('Materi disalin ke clipboard!'); }
+function copySoal() { toast('Soal disalin ke clipboard!'); }
+function exportExcel() { toast('File Excel sedang diunduh...'); }
+function exportAll() { toast('Mengunduh semua data...'); }
+function loadMateri(id) { document.getElementById('pilihMateri').value = id; generateMateri(); }
+
+// ══════════════════════════════════════════
+//   KELOMPOK OTOMATIS
+// ══════════════════════════════════════════
+function buatKelompok() {
+  initSiswa();
+  const kelas = document.getElementById('kelasKelompok').value;
+  const n = parseInt(document.getElementById('anggotaKelompok').value);
+  const metode = document.getElementById('metodeKelompok').value;
+  let data = siswaData.filter(s => s.kelas === kelas);
+
+  if (metode === 'nilai') data = [...data].sort((a,b) => b.avg - a.avg);
+  else if (metode === 'acak') data = [...data].sort(() => Math.random() - 0.5);
+
+  const kelompok = [];
+  for (let i = 0; i < data.length; i += n) {
+    kelompok.push(data.slice(i, i + n));
+  }
+
+  document.getElementById('hasilKelompok').style.display = 'block';
+  document.getElementById('groupWrap').innerHTML = kelompok.map((grp, gi) =>
+    `<div class="group-card">
+      <h4>Kelompok ${gi+1}</h4>
+      ${grp.map((s, mi) => `<div class="group-member"><span class="member-no">${mi+1}</span>${s.nama}</div>`).join('')}
+    </div>`).join('');
+
+  toast(`${kelompok.length} kelompok berhasil dibuat!`);
+}
+
+// ══════════════════════════════════════════
+//   AI GENERATOR — MATERI
+// ══════════════════════════════════════════
+const MATERI_CONTENT = {
+  makkah: `📍 PERADABAN ISLAM DI MAKKAH
+
+🔑 Poin-Poin Utama:
+• Makkah sebagai pusat peradaban Arab pra-Islam dan awal Islam
+• Kondisi sosial-budaya masyarakat Arab sebelum Islam (masa Jahiliyah)
+• Kelahiran Nabi Muhammad SAW (571 M) dan masa kecilnya
+• Turunnya wahyu pertama di Gua Hira (610 M)
+• Fase dakwah sir (rahasia) selama 3 tahun
+• Fase dakwah jahr (terang-terangan) dan tantangannya
+• Hijrah ke Habasyah sebagai strategi dakwah
+• Tahun Duka Cita (Am al-Huzn) - wafatnya Khadijah dan Abu Thalib
+• Isra' Mi'raj dan penetapan shalat 5 waktu
+• Baiat Aqabah I dan II sebagai jembatan menuju Madinah
+
+📌 Tokoh-Tokoh Penting:
+- Nabi Muhammad SAW, Khadijah binti Khuwailid, Abu Bakar Ash-Shiddiq
+- Ali bin Abi Thalib, Bilal bin Rabah, Ammar bin Yasir
+
+🕌 Nilai-nilai yang dapat dipetik:
+✓ Keteguhan dalam berdakwah meski menghadapi tantangan
+✓ Strategi dakwah yang bijaksana dan bertahap
+✓ Solidaritas dan persaudaraan dalam Islam`,
+
+  madinah: `🕌 PERADABAN ISLAM DI MADINAH
+
+🔑 Poin-Poin Utama:
+• Hijrah Nabi Muhammad SAW dari Makkah ke Madinah (622 M / 1 H)
+• Pembangunan Masjid Nabawi sebagai pusat peradaban
+• Piagam Madinah (Shahifah al-Madinah) — konstitusi Islam pertama
+• Sistem persaudaraan (Muakhat) antara Muhajirin dan Anshar
+• Pembentukan negara Islam pertama di Madinah
+• Perang-perang defensive: Badr (2 H), Uhud (3 H), Khandaq (5 H)
+• Perjanjian Hudaibiyah (6 H) dan dampaknya
+• Fath Makkah (8 H) dan penyebaran Islam
+
+📌 Pencapaian Peradaban:
+- Sistem pemerintahan berbasis wahyu
+- Undang-undang tertulis pertama di dunia (Piagam Madinah)
+- Lembaga baitul mal (kas negara)
+- Pendidikan Islam sistematis
+
+🌟 Nilai-nilai Kepemimpinan Rasulullah SAW:
+✓ Keadilan dalam memimpin berbagai kelompok
+✓ Diplomasi dan kebijaksanaan politik
+✓ Membangun persatuan dalam keberagaman`,
+
+  fathu: `⚔️ FATHU MAKKAH (PEMBEBASAN MAKKAH)
+
+📅 Waktu: 10 Ramadhan 8 H / Januari 630 M
+
+🔑 Latar Belakang:
+• Pelanggaran Perjanjian Hudaibiyah oleh Quraisy
+• Bani Khuza'ah diserang Bani Bakr (sekutu Quraisy)
+• Rasulullah SAW mempersiapkan pasukan 10.000 orang
+
+🗡️ Jalannya Peristiwa:
+1. Persiapan rahasia pasukan besar Islam
+2. Strategi memasuki Makkah dari 4 arah
+3. Penaklukan hampir tanpa pertumpahan darah
+4. Penerimaan Abu Sufyan dan tokoh Quraisy
+5. Pengampunan umum (al-'Afwu al-'Am)
+
+🏆 Hasil & Dampak:
+• Penghancuran berhala di Ka'bah (360 berhala)
+• Makkah menjadi pusat Islam selamanya
+• Gelombang masuk Islam besar-besaran (Yaum an-Nasr)
+• Azan dikumandangkan pertama kali oleh Bilal di Ka'bah
+
+💡 Hikmah:
+✓ Kemenangan melalui strategi, bukan semata kekuatan
+✓ Semangat memaafkan dan rekonsiliasi dalam Islam
+✓ Islam agama rahmat bagi seluruh alam`,
+
+  khulafa: `👑 KHULAFAUR RASYIDIN (632-661 M)
+
+📌 Pengertian: Empat khalifah yang memimpin dengan benar dan bijaksana setelah Nabi SAW wafat
+
+1️⃣ ABU BAKAR ASH-SHIDDIQ (632-634 M)
+• Terpilih melalui musyawarah di Saqifah Bani Sa'idah
+• Perang Riddah: menumpas kemurtadan dan nabi palsu
+• Kodifikasi Al-Quran pertama kali (atas saran Umar)
+• Ekspansi ke Persia dan Syam
+
+2️⃣ UMAR BIN KHATTAB (634-644 M)  
+• Gelar "Al-Faruq" — pembeda kebenaran dan kebatilan
+• Ekspansi besar: Persia, Mesir, Suriah, Palestina
+• Pembentukan sistem pemerintahan modern (diwan)
+• Kalender Hijriyah ditetapkan
+• Wafat: dibunuh Abu Lu'lu'ah Fairuz
+
+3️⃣ UTSMAN BIN AFFAN (644-656 M)
+• Kodifikasi Al-Quran (Mushaf Utsmani) — standar tunggal
+• Ekspansi ke Afrika Utara dan Armenia
+• Pembangunan Armada Laut Islam
+• Wafat: terbunuh dalam fitnah besar pertama
+
+4️⃣ ALI BIN ABI THALIB (656-661 M)
+• Perang Jamal (656 M) — melawan Aisyah, Thalhah, Zubair
+• Perang Shiffin (657 M) — melawan Muawiyah
+• Tragedi Karbala: fitnah dan perpecahan
+• Wafat: dibunuh Abdurrahman bin Muljam
+
+🌟 Warisan: Peletakan dasar peradaban Islam yang melampaui jazirah Arab`,
+
+  'umayyah-dam': `🏛️ DAULAH UMAYYAH DI DAMASKUS (661-750 M)
+
+👤 Pendiri: Muawiyah bin Abi Sufyan
+🏙️ Ibu Kota: Damaskus, Suriah
+
+📜 LATAR BELAKANG:
+• Peristiwa Tahkim (Arbitrase) Shiffin
+• Muawiyah menolak kepemimpinan Ali bin Abi Thalib
+• Peralihan kekuasaan ke Muawiyah setelah Hasan menyerahkan kekhalifahan (Am al-Jama'ah, 41 H)
+
+🏆 CAPAIAN PERADABAN:
+Ekspansi Wilayah:
+• Barat: Maroko, Spanyol (711 M)
+• Timur: India, Transoxiana, Tiongkok
+• Total wilayah: ±13 juta km²
+
+Kemajuan Administrasi:
+• Sistem moneter Islam pertama (dinar & dirham)
+• Arabisasi administrasi pemerintahan
+• Pembangunan Masjid Agung Damaskus
+• Masjid Al-Aqsa & Kubah Batu di Yerusalem
+
+Ilmu Pengetahuan:
+• Penerjemahan ilmu Yunani ke Arab mulai
+• Khalid bin Yazid — pelopor ilmu kimia Islam
+
+⚠️ KELEMAHAN:
+• Sistem monarki menggantikan syura
+• Diskriminasi Arab atas non-Arab (Mawali)
+• Korupsi di era khalifah lemah
+
+📉 KERUNTUHAN (750 M):
+Gerakan Abbasiyah menggulingkan kekuasaan Umayyah`,
+
+  'umayyah-and': `🌹 DAULAH UMAYYAH DI ANDALUSIA (756-1031 M)
+
+📅 Berdiri: 756 M oleh Abdurrahman I (Ad-Dakhil)
+
+🏃 LATAR BELAKANG:
+• Kekalahan Bani Umayyah Damaskus dari Bani Abbasiyah (750 M)
+• Abdurrahman I (satu-satunya yang selamat) melarikan diri ke Spanyol
+• Mendirikan Emirat Umayyah di Córdoba
+
+🌟 MASA KEJAYAAN:
+Era Abdurrahman III (912-961 M):
+• Mendeklarasikan Khalifah Córdoba
+• Córdoba menjadi kota terbesar & termaju di Eropa
+• Perpustakaan terbesar: 400.000 buku
+• Universitas Al-Qarawiyyin (tertua di dunia)
+
+Mahakarya Arsitektur:
+🕌 Masjid Agung Córdoba (Mezquita) — capolavoro arsitektur Islam
+🏰 Istana Al-Hamra (Alhambra) di Granada
+🌆 Kota Madinah Az-Zahra
+
+Tokoh-Tokoh Ilmuwan:
+• Ibnu Rusyd (Averroes) — filsafat
+• Az-Zahrawi (Albucasis) — bedah kedokteran
+• Ibnu Hazm — sastra & fiqh
+• Maslama Al-Majriti — astronomi
+
+⚙️ KONTRIBUSI KE EROPA:
+Ilmu kedokteran, astronomi, matematika, pertanian ditransfer ke Eropa
+
+📉 KERUNTUHAN (1031 M):
+Perpecahan menjadi kerajaan-kerajaan kecil (Muluk at-Thawaif)`,
+
+  abbasiyah: `⭐ DAULAH ABBASIYAH (750-1258 M)
+
+👤 Pendiri: Abu Abbas As-Saffah
+🏙️ Ibu Kota: Baghdad (didirikan Al-Mansur, 762 M)
+
+🌅 AWAL BERDIRI:
+• Revolusi Abbasiyah menggulingkan Umayyah Damaskus (750 M)
+• Bergantung pada dukungan Persia dan mawali
+• Pemindahan ibu kota ke Baghdad ("Kota Bundar")
+
+🏆 MASA KEEMASAN (Golden Age):
+Era Harun Ar-Rasyid (786-809 M) & Al-Ma'mun (813-833 M)
+
+Gerakan Penerjemahan (Bayt al-Hikmah):
+• Penerjemahan besar-besaran karya Yunani, Persia, India
+• Ilmu-ilmu: Filsafat, Kedokteran, Matematika, Astronomi
+
+Tokoh-Tokoh Besar:
+🔬 Al-Khawarizmi — Aljabar & Algoritma
+🩺 Ibnu Sina (Avicenna) — Ensiklopedia Kedokteran
+📚 Al-Ghazali — Filsafat & Tasawuf
+🌍 Al-Idrisi — Geografi & Kartografi
+⚗️ Jabir bin Hayyan — Kimia
+
+Kemajuan Sosial-Budaya:
+• Sistem pendidikan (madrasah) terstruktur
+• Sastra Arab: 1001 Malam (Alf Layla wa Layla)
+• Arsitektur megah Baghdad
+
+📉 KERUNTUHAN:
+• Invasi Mongol pimpinan Hulagu Khan (1258 M)
+• Pembakaran Bayt al-Hikmah dan perpustakaan Baghdad
+• Berakhirnya era keemasan peradaban Islam klasik
+
+💡 WARISAN ABBASIYAH:
+Fondasi ilmu pengetahuan modern Barat banyak berasal dari terjemahan karya ilmuwan Abbasiyah`
+};
+
+async function generateMateri() {
+  const matId = document.getElementById('pilihMateri').value;
+  const jenis = document.getElementById('jenisMateri').value;
+  const hasilEl = document.getElementById('hasilMateri');
+  const btnEl = document.getElementById('btnGenMateri');
+  const btnAct = document.getElementById('btnMateriAction');
+
+  btnEl.disabled = true;
+  btnEl.textContent = '⟳ Generating...';
+  hasilEl.innerHTML = '<span class="ai-loading">✦ AI sedang menyiapkan materi...</span>';
+
+  await new Promise(r => setTimeout(r, 1200));
+
+  const content = MATERI_CONTENT[matId] || 'Materi belum tersedia.';
+  let output = '';
+
+  if (jenis === 'ringkasan' || jenis === 'rpp') {
+    output = content;
+  } else if (jenis === 'latihan') {
+    output = generateSoalContent(matId);
+  } else {
+    output = `📄 HANDOUT SISWA\nMata Pelajaran: SKI — Kelas X\n\n` + content + `\n\n---\nDibuat oleh: Ahmad Sholeh, S.Pd\nTahun Pelajaran: 2024/2025`;
+  }
+
+  hasilEl.innerHTML = `<pre style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.8">${output}</pre>`;
+  btnEl.disabled = false;
+  btnEl.textContent = '✦ Generate dengan AI';
+  btnAct.style.display = 'flex';
+
+  // Mark as done
+  const m = MATERI_SKI.find(x => x.id === matId);
+  if (m) m.done = true;
+  renderMateriList();
+  toast('Materi berhasil digenerate!');
+}
+
+function generateSoalContent(matId) {
+  const q = {
+    makkah: [
+      "1. Siapakah yang pertama kali masuk Islam dari kalangan perempuan?\n   A. Aisyah  B. Khadijah ✓  C. Fatimah  D. Maryam",
+      "2. Di gua manakah wahyu pertama diturunkan kepada Nabi Muhammad SAW?\n   A. Gua Tsur  B. Gua Hira ✓  C. Gua Uhud  D. Gua Badr",
+      "3. Apa nama periode dakwah rahasia Nabi SAW?\n   A. Dakwah Jahr  B. Dakwah Sir ✓  C. Dakwah Amm  D. Dakwah Khash",
+      "4. Tahun berapakah peristiwa Isra Mi'raj terjadi?\n   A. 608 M  B. 610 M  C. 619 M ✓  D. 622 M",
+      "5. Siapakah sahabat pertama dari kalangan laki-laki dewasa yang masuk Islam?\n   A. Umar bin Khattab  B. Utsman bin Affan  C. Abu Bakar Ash-Shiddiq ✓  D. Ali bin Abi Thalib",
+    ],
+    madinah: [
+      "1. Tahun berapakah Nabi SAW hijrah ke Madinah?\n   A. 610 M  B. 619 M  C. 622 M ✓  D. 625 M",
+      "2. Apa nama dokumen konstitusi pertama umat Islam?\n   A. Piagam Jakarta  B. Piagam Madinah ✓  C. Perjanjian Hudaibiyah  D. Baiat Aqabah",
+    ],
+  };
+  const soal = q[matId] || q['makkah'];
+  return `📝 SOAL LATIHAN — ${MATERI_SKI.find(m=>m.id===matId)?.nama||'SKI'}\n\n` + soal.join('\n\n');
+}
+
+// ══════════════════════════════════════════
+//   AI GENERATOR — SOAL
+// ══════════════════════════════════════════
+async function generateSoal() {
+  const materi = document.getElementById('soalMateri').value;
+  const jenis = document.getElementById('jenisSoal').value;
+  const jml = parseInt(document.getElementById('jmlSoalAI').value);
+  const hasilEl = document.getElementById('hasilSoal');
+  const btn = document.getElementById('btnGenSoal');
+
+  btn.disabled = true;
+  btn.textContent = '⟳ Generating...';
+  hasilEl.innerHTML = '<span class="ai-loading">🤖 AI sedang membuat soal...</span>';
+
+  await new Promise(r => setTimeout(r, 1500));
+
+  let output = `📝 SOAL ${jenis.toUpperCase()} — ${materi}\nSKI Kelas X | ${jml} Soal\n${'─'.repeat(50)}\n\n`;
+
+  for (let i = 1; i <= jml; i++) {
+    if (jenis === 'pg' || jenis === 'campuran') {
+      output += `${i}. Jelaskan mengenai aspek penting dari ${materi} terkait dengan perkembangan peradaban Islam!\n`;
+      output += `   A. Pilihan pertama yang relevan dengan materi\n`;
+      output += `   B. Pilihan kedua sebagai distraktor\n`;
+      output += `   C. Pilihan ketiga yang mendekati benar\n`;
+      output += `   D. Pilihan keempat yang paling tepat ✓\n\n`;
+    } else {
+      output += `${i}. Uraikan secara mendalam peran ${materi} dalam perkembangan peradaban Islam! (Skor: 20)\n\n`;
+      output += `   Jawaban: ___________________________\n\n`;
+    }
+    if (jenis === 'campuran' && i === Math.floor(jml/2)) {
+      output += `${'─'.repeat(50)}\nBAGIAN B — ESSAY\n${'─'.repeat(50)}\n\n`;
+    }
+  }
+
+  hasilEl.innerHTML = `<pre style="white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.9">${output}</pre>`;
+  btn.disabled = false;
+  btn.textContent = '🤖 Generate Soal AI';
+  toast(`${jml} soal berhasil digenerate!`);
+}
+
+// ══════════════════════════════════════════
+//   SCHEDULE GRID
+// ══════════════════════════════════════════
+function renderSchedule() {
+  const times = ['07:30','09:15','11:00','12:30','13:00','14:30'];
+  const labels = ['07:30-09:00','09:15-10:45','11:00-12:30','ISTIRAHAT','13:00-14:30','14:30-16:00'];
+  const jadwal = [
+    // [hari 0-4, jam 0-5, mapel, kelas, ruang, isGold]
+    [0,0,'SKI','X-A','R.12',false],[0,1,'SKI','X-B','R.14',false],
+    [1,2,'SKI','XI-A','R.08',false],[2,0,'SKI','X-A','R.12',false],
+    [3,1,'SKI','XI-B','R.09',false],[4,0,'SKI','X-B','R.14',false],
+    [4,2,'SKI','XI-A','R.08',true],
+  ];
+  const grid = document.getElementById('scheduleGrid');
+  labels.forEach((l, ri) => {
+    const timeCell = document.createElement('div');
+    timeCell.className = 'sched-time';
+    timeCell.textContent = l;
+    grid.appendChild(timeCell);
+    for (let ci = 0; ci < 5; ci++) {
+      const cell = document.createElement('div');
+      const j = jadwal.find(x => x[0]===ci && x[1]===ri);
+      if (j) {
+        cell.className = 'sched-cell filled' + (j[5]?' gold':'');
+        cell.innerHTML = `<span class="c-name">${j[2]} - ${j[3]}</span><span class="c-room">${j[4]}</span>`;
+      } else if (l === 'ISTIRAHAT') {
+        cell.className = 'sched-cell';
+        cell.style.background = '#f8f4ed';
+        cell.style.borderColor = 'transparent';
+      } else {
+        cell.className = 'sched-cell';
+        cell.innerHTML = '<span style="font-size:11px;color:var(--soft)">Kosong</span>';
+      }
+      grid.appendChild(cell);
+    }
+  });
+}
+
+// ══════════════════════════════════════════
+//   INIT
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  document.getElementById('todayDate').textContent = now.toLocaleDateString('id-ID', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const tglInputs = document.querySelectorAll('input[type="date"]');
+  tglInputs.forEach(i => i.value = now.toISOString().split('T')[0]);
+
+  initSiswa();
+  renderDashboard();
+  renderSchedule();
+  renderSiswa();
+  renderAbsensi();
+  renderNilaiInput();
+  renderMateriList();
+});
+</script>
+</body>
+</html>
